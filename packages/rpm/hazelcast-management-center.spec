@@ -63,9 +63,12 @@ for FILENAME in %{buildroot}/%{_prefix}/lib/%{name}/bin/*mc*; do
   esac
 done
 
-# Dynamically include bom.cdx.json when present in the distribution.
-# The extra_files.list file must have at least one file; otherwise,
-# the build fails.
+# Dynamically include bom.cdx.json when present in the distribution: older
+# distributions don't ship it, and rpmbuild fails on a file listed in %files
+# that doesn't exist (as well as on an installed file that isn't listed).
+# The extra_files.list file must have at least one file; otherwise, the build
+# fails. license.txt is always present, so it is listed here only to keep the
+# list non-empty - it is still packaged as usual.
 echo "%{_prefix}/lib/%{name}/license.txt" > extra_files.list
 if [ -f "%{buildroot}%{_prefix}/lib/%{name}/bom.cdx.json" ]; then
   echo "%{_prefix}/lib/%{name}/bom.cdx.json" >> extra_files.list
