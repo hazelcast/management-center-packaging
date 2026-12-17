@@ -63,6 +63,14 @@ for FILENAME in %{buildroot}/%{_prefix}/lib/%{name}/bin/*mc*; do
   esac
 done
 
+# Dynamically include bom.cdx.json when present in the distribution.
+# The extra_files.list file must have at least one file; otherwise,
+# the build fails.
+echo "%{_prefix}/lib/%{name}/license.txt" > extra_files.list
+if [ -f "%{buildroot}%{_prefix}/lib/%{name}/bom.cdx.json" ]; then
+  echo "%{_prefix}/lib/%{name}/bom.cdx.json" >> extra_files.list
+fi
+
 %clean
 rm -rf $RPM_BUILD_ROOT
 
@@ -78,9 +86,8 @@ printf "\nUse 'hz-mc start' or 'systemctl start hazelcast-management-center' to 
 %postun
 %systemd_postun %{name}.service
 
-%files
+%files -f extra_files.list
 %{_prefix}/lib/%{name}/*jar
-%{_prefix}/lib/%{name}/license.txt
 %{_prefix}/lib/%{name}/ThirdPartyNotices.txt
 %{_prefix}/lib/%{name}/bin
 %{_bindir}/*mc*

@@ -176,7 +176,12 @@ jobs:
     permissions:
       id-token: write
     if: ${{ needs.prepare.outputs.package_types == 'all' || needs.prepare.outputs.package_types == 'rpm' }}
-    container: rockylinux:9
+    container:
+      image: rockylinux:9.3
+      # The current rockylinux:9 image has no PATH in its config. When a step (e.g. setup-jfrog-cli) prepends
+      # to PATH, the runner derives the new value from the image's PATH, which leaves `sh` unreachable.
+      env:
+        PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
     env:
       MC_VERSION: ${{ needs.prepare.outputs.mc_version }}
       PACKAGE_VERSION: ${{ needs.prepare.outputs.package_version }}
