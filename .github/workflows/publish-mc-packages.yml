@@ -176,7 +176,11 @@ jobs:
     permissions:
       id-token: write
     if: ${{ needs.prepare.outputs.package_types == 'all' || needs.prepare.outputs.package_types == 'rpm' }}
-    container: rockylinux:9
+    container:
+      # Pinned temporarily to 9.3 because rockylinux:9.9+ omits PATH in later image metadata,
+      # causing GITHUB_PATH updates (e.g., setup-jfrog-cli) to wipe system paths. Revert when
+      # issue is fixed. See related issue https://github.com/actions/runner/issues/4880
+      image: rockylinux:9.3
     env:
       MC_VERSION: ${{ needs.prepare.outputs.mc_version }}
       PACKAGE_VERSION: ${{ needs.prepare.outputs.package_version }}
